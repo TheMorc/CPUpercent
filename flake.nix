@@ -1,30 +1,43 @@
 {
-  description = "Simple C program";
-  inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs";
-  }
+  description = "A singlefile C file CPU time application";
 
-  outputs =
-    { nixpkgs, self, ... }@inputs:
+  inputs = {
+    nixpkgs.url = "github:NixOS/nixpkgs/nixos-unstable";
+  };
+
+  outputs = { nixpkgs, self, ... }:
     let
       forAllSystems = nixpkgs.lib.genAttrs [
         "x86_64-linux"
         "aarch64-linux"
       ];
-    in {
-    packages.${system}.cpupercent = pkgs.stdenv.mkDerivation {
-      pname = "cpupercent";
-      pname = "1.0";
+    in
+    {
+      packages = forAllSystems (system:
+        let
+          pkgs = nixpkgs.legacyPackages.${system};
+        in
+        {
+          default = self.packages.${system}.cpupercent;
 
-      src = ./.;
+          cpupercent = pkgs.stdenv.mkDerivation {
+            pname = "CPUpercent";
+            version = "1.0";
 
-      installPhase = ''
-        runHook preInstall
-        install -Dm555 CPUpercent -t $out/bin
-        runHook postInstall
-      '';
+            src = ./.;
+
+           installPhase = ''
+              runHook preInstall
+              install -Dm755 CPUpercent -t $out/bin
+              runHook postInstall
+            '';
+
+          };
+        }
+      );
+
+      formatter = forAllSystems (system:
+        nixpkgs.legacyPackages.${system}.nixfmt-tree
+      );
     };
-
-    defaultPackage.${system} = self.packages.${system}.cpupercent;
-  };
 }
