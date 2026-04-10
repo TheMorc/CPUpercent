@@ -9,6 +9,11 @@ int main(int argc, char *argv[]) {
     char path[100];
     int freq, time, total_time = 0;
 
+    if (argc != 2){
+        printf("Illegal amount of arguments\n");
+        return 1;
+    }
+
     int core_numer = atoi(argv[1]);
     sprintf(path, "/sys/devices/system/cpu/cpu%d/cpufreq/stats/time_in_state", core_numer);
     file = fopen(path, "r");
